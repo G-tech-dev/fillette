@@ -1,14 +1,16 @@
 import { 
   LayoutDashboard, 
   Package, 
-  ArrowRightLeft, 
+  ShoppingCart, 
   BarChart3, 
   FileText,
-  LogOut 
+  LogOut,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-export default function Sidebar({ active, setActive }) {
+export default function Sidebar({ active, setActive, isCollapsed, setIsCollapsed }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -17,58 +19,83 @@ export default function Sidebar({ active, setActive }) {
   };
 
   const menuItems = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "stockin", label: "Stock In", icon: Package },
-    { id: "stockout", label: "Stock Out", icon: ArrowRightLeft },
-    { id: "summary", label: "Stock Summary", icon: BarChart3 },
-    { id: "reports", label: "Reports", icon: FileText },
+    { id: "dashboard", label: "DASHBOARD", icon: LayoutDashboard },
+    { id: "items", label: "ITEMS", icon: Package },
+    { id: "sales", label: "SALES", icon: ShoppingCart },
+    { id: "summary", label: "STOCK", icon: BarChart3 },
+    { id: "reports", label: "REPORTS", icon: FileText },
   ];
 
   return (
-    <div className="w-64 bg-slate-800 text-white flex flex-col">
+    <>
+      <div 
+        className={`fixed inset-0 bg-black/50 z-20 lg:hidden transition-all duration-300 ${!isCollapsed ? 'opacity-100 visible' : 'opacity-0 invisible'}`} 
+        onClick={() => setIsCollapsed(true)} 
+      />
       
-      {/* LOGO */}
-      <div className="p-6 border-b border-slate-700">
-        <div className="flex items-center gap-2">
-          <Package className="text-blue-400" size={28} />
-          <div>
-            <h1 className="text-xl font-bold">SMS</h1>
-            <p className="text-xs text-gray-400">Stock Management</p>
+      <aside className={`
+        fixed lg:relative z-30 h-screen transition-all duration-300
+        bg-white border-r-2 border-black
+        ${isCollapsed ? 'w-20' : 'w-72'}
+      `}>
+        <div className="relative p-6 border-b-2 border-black">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
+              <ShoppingCart className="text-white" size={20} />
+            </div>
+            {!isCollapsed && (
+              <div>
+                <h1 className="text-xl font-black tracking-tighter">SRMS</h1>
+                <p className="text-xs text-gray-500">MANAGEMENT SYSTEM</p>
+              </div>
+            )}
           </div>
+          
+          <button
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="absolute -right-3 top-8 bg-black rounded-full p-1 shadow-md"
+          >
+            {isCollapsed ? <ChevronRight size={14} className="text-white" /> : <ChevronLeft size={14} className="text-white" />}
+          </button>
         </div>
-      </div>
 
-      {/* MENU ITEMS */}
-      <nav className="flex-1 p-4 space-y-2">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActive(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
-                active === item.id
-                  ? "bg-blue-600 text-white"
-                  : "text-gray-300 hover:bg-slate-700"
-              }`}
-            >
-              <Icon size={20} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+        <nav className="p-4 space-y-1">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = active === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActive(item.id)}
+                className={`
+                  w-full flex items-center gap-3 px-4 py-3 transition-all font-bold text-sm
+                  ${isCollapsed ? 'justify-center' : ''}
+                  ${isActive 
+                    ? 'bg-black text-white' 
+                    : 'text-gray-600 hover:bg-gray-100'
+                  }
+                `}
+              >
+                <Icon size={20} />
+                {!isCollapsed && <span>{item.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
 
-      {/* LOGOUT BUTTON */}
-      <div className="p-4 border-t border-slate-700">
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-slate-700 transition"
-        >
-          <LogOut size={20} />
-          <span>Logout</span>
-        </button>
-      </div>
-    </div>
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t-2 border-black">
+          <button
+            onClick={handleLogout}
+            className={`
+              w-full flex items-center gap-3 px-4 py-3 font-bold text-sm text-red-600 hover:bg-red-50 transition-colors
+              ${isCollapsed ? 'justify-center' : ''}
+            `}
+          >
+            <LogOut size={20} />
+            {!isCollapsed && <span>LOGOUT</span>}
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }
